@@ -1,0 +1,652 @@
+{
+  "fold_01": {
+    "validation": 382,
+    "runs": {
+      "base": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 544.7111041239996,
+        "peak_sampled_rss_mib": 1250.56640625,
+        "n_train": 1618,
+        "batches_per_epoch": 102,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.06977954353740595,
+          "map50_95": 0.028104380539729024
+        },
+        "blurred": {
+          "map50": 0.0563827909547687,
+          "map50_95": 0.022017058958395452
+        },
+        "evaluated_split": "val"
+      },
+      "base_manual": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 594.3026363009994,
+        "peak_sampled_rss_mib": 1277.89453125,
+        "n_train": 1755,
+        "batches_per_epoch": 110,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.1334278361689994,
+          "map50_95": 0.052246329886334784
+        },
+        "blurred": {
+          "map50": 0.10208874151205953,
+          "map50_95": 0.03971343238266991
+        },
+        "evaluated_split": "val"
+      },
+      "base_synthetic": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 1388.2181977150003,
+        "peak_sampled_rss_mib": 1326.84765625,
+        "n_train": 4558,
+        "batches_per_epoch": 285,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.21593693568294553,
+          "map50_95": 0.08422193339419219
+        },
+        "blurred": {
+          "map50": 0.15160195385095435,
+          "map50_95": 0.061998186389825426
+        },
+        "evaluated_split": "val"
+      },
+      "base_both": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 1452.0157323460007,
+        "peak_sampled_rss_mib": 1284.8046875,
+        "n_train": 4695,
+        "batches_per_epoch": 294,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.1348894066219938,
+          "map50_95": 0.057220153148158016
+        },
+        "blurred": {
+          "map50": 0.08507790725795333,
+          "map50_95": 0.031866407665508946
+        },
+        "evaluated_split": "val"
+      },
+      "base_synthetic_matched_volume": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 612.017226082,
+        "peak_sampled_rss_mib": 1225.921875,
+        "n_train": 1755,
+        "batches_per_epoch": 110,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.0897892831206698,
+          "map50_95": 0.028919985705984246
+        },
+        "blurred": {
+          "map50": 0.1090065265767327,
+          "map50_95": 0.029439691689032533
+        },
+        "evaluated_split": "val"
+      }
+    }
+  },
+  "fold_02": {
+    "validation": 380,
+    "runs": {
+      "base": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 526.0287876820003,
+        "peak_sampled_rss_mib": 1211.8984375,
+        "n_train": 1620,
+        "batches_per_epoch": 102,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 5.987787644305297e-05,
+          "map50_95": 2.472635302673093e-05
+        },
+        "blurred": {
+          "map50": 0.00015607674506620467,
+          "map50_95": 4.9890354307789716e-05
+        },
+        "evaluated_split": "val"
+      },
+      "base_manual": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 572.6546087070001,
+        "peak_sampled_rss_mib": 1253.05078125,
+        "n_train": 1757,
+        "batches_per_epoch": 110,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.3711878656237943,
+          "map50_95": 0.13585578408803417
+        },
+        "blurred": {
+          "map50": 0.3930765004779717,
+          "map50_95": 0.152030172525276
+        },
+        "evaluated_split": "val"
+      },
+      "base_synthetic": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 1450.0223823100005,
+        "peak_sampled_rss_mib": 1291.328125,
+        "n_train": 4571,
+        "batches_per_epoch": 286,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.5276629403165576,
+          "map50_95": 0.24393640471704853
+        },
+        "blurred": {
+          "map50": 0.561178033679036,
+          "map50_95": 0.27067676118746
+        },
+        "evaluated_split": "val"
+      },
+      "base_both": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 1488.9564477460008,
+        "peak_sampled_rss_mib": 1260.22265625,
+        "n_train": 4708,
+        "batches_per_epoch": 295,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.45294814386228077,
+          "map50_95": 0.2029728768855906
+        },
+        "blurred": {
+          "map50": 0.5582510274125453,
+          "map50_95": 0.25931739961925226
+        },
+        "evaluated_split": "val"
+      },
+      "base_synthetic_matched_volume": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 567.902431175,
+        "peak_sampled_rss_mib": 1276.7734375,
+        "n_train": 1757,
+        "batches_per_epoch": 110,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.29310314692200484,
+          "map50_95": 0.08429261764299587
+        },
+        "blurred": {
+          "map50": 0.35374555679656244,
+          "map50_95": 0.119084425004557
+        },
+        "evaluated_split": "val"
+      }
+    }
+  },
+  "fold_03": {
+    "validation": 374,
+    "runs": {
+      "base": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 544.7087221479997,
+        "peak_sampled_rss_mib": 1236.59765625,
+        "n_train": 1626,
+        "batches_per_epoch": 102,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.024233656816626828,
+          "map50_95": 0.006412232931202877
+        },
+        "blurred": {
+          "map50": 0.03634559611232975,
+          "map50_95": 0.011321315773119412
+        },
+        "evaluated_split": "val"
+      },
+      "base_manual": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 569.6876244399991,
+        "peak_sampled_rss_mib": 1185.72265625,
+        "n_train": 1763,
+        "batches_per_epoch": 111,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.03698933257674487,
+          "map50_95": 0.008092286990120387
+        },
+        "blurred": {
+          "map50": 0.03081060160800266,
+          "map50_95": 0.01132932792579459
+        },
+        "evaluated_split": "val"
+      },
+      "base_synthetic": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 1386.7768909560018,
+        "peak_sampled_rss_mib": 1262.34375,
+        "n_train": 4573,
+        "batches_per_epoch": 286,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.07044969145307929,
+          "map50_95": 0.020588083417525813
+        },
+        "blurred": {
+          "map50": 0.051379774595900554,
+          "map50_95": 0.015070599474798389
+        },
+        "evaluated_split": "val"
+      },
+      "base_both": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 1455.9529929380005,
+        "peak_sampled_rss_mib": 1226.66796875,
+        "n_train": 4710,
+        "batches_per_epoch": 295,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.11263316761927064,
+          "map50_95": 0.0325039934731981
+        },
+        "blurred": {
+          "map50": 0.06995450047519942,
+          "map50_95": 0.02476719333897193
+        },
+        "evaluated_split": "val"
+      },
+      "base_synthetic_matched_volume": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 576.3536728899999,
+        "peak_sampled_rss_mib": 1159.72265625,
+        "n_train": 1763,
+        "batches_per_epoch": 111,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.0487832595419797,
+          "map50_95": 0.012511698578304208
+        },
+        "blurred": {
+          "map50": 0.038441610462125436,
+          "map50_95": 0.013526250887243647
+        },
+        "evaluated_split": "val"
+      }
+    }
+  },
+  "fold_04": {
+    "validation": 420,
+    "runs": {
+      "base": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 538.9707093240031,
+        "peak_sampled_rss_mib": 1289.609375,
+        "n_train": 1580,
+        "batches_per_epoch": 99,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.08678943711695557,
+          "map50_95": 0.03268597727429153
+        },
+        "blurred": {
+          "map50": 0.08233894162654906,
+          "map50_95": 0.029746153593234726
+        },
+        "evaluated_split": "val"
+      },
+      "base_manual": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 569.5581548360024,
+        "peak_sampled_rss_mib": 1222.01171875,
+        "n_train": 1717,
+        "batches_per_epoch": 108,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.10269396871154984,
+          "map50_95": 0.036754065490996114
+        },
+        "blurred": {
+          "map50": 0.0941946759031862,
+          "map50_95": 0.03576307298672728
+        },
+        "evaluated_split": "val"
+      },
+      "base_synthetic": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 1391.8135218040006,
+        "peak_sampled_rss_mib": 1239.72265625,
+        "n_train": 4515,
+        "batches_per_epoch": 283,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.18340763362590937,
+          "map50_95": 0.07976489618604145
+        },
+        "blurred": {
+          "map50": 0.14032313521263193,
+          "map50_95": 0.0587273445886108
+        },
+        "evaluated_split": "val"
+      },
+      "base_both": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 1499.9960323330015,
+        "peak_sampled_rss_mib": 1345.953125,
+        "n_train": 4652,
+        "batches_per_epoch": 291,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.14372459957704758,
+          "map50_95": 0.06730641794695755
+        },
+        "blurred": {
+          "map50": 0.08755338622686762,
+          "map50_95": 0.04495892102368215
+        },
+        "evaluated_split": "val"
+      },
+      "base_synthetic_matched_volume": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 551.3057712010013,
+        "peak_sampled_rss_mib": 1213.5078125,
+        "n_train": 1717,
+        "batches_per_epoch": 108,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.13140109847935025,
+          "map50_95": 0.04830957149634084
+        },
+        "blurred": {
+          "map50": 0.11139110545381932,
+          "map50_95": 0.042010818980770276
+        },
+        "evaluated_split": "val"
+      }
+    }
+  },
+  "fold_05": {
+    "validation": 444,
+    "runs": {
+      "base": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 516.0053972269998,
+        "peak_sampled_rss_mib": 1189.08203125,
+        "n_train": 1556,
+        "batches_per_epoch": 98,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.03655518466170699,
+          "map50_95": 0.01128603403048192
+        },
+        "blurred": {
+          "map50": 0.02766792668031641,
+          "map50_95": 0.008752145082818982
+        },
+        "evaluated_split": "val"
+      },
+      "base_manual": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 572.7462228740005,
+        "peak_sampled_rss_mib": 1259.859375,
+        "n_train": 1693,
+        "batches_per_epoch": 106,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.024530118147900588,
+          "map50_95": 0.00787243913347155
+        },
+        "blurred": {
+          "map50": 0.01948757372873787,
+          "map50_95": 0.004990196561106783
+        },
+        "evaluated_split": "val"
+      },
+      "base_synthetic": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 1423.1712871969976,
+        "peak_sampled_rss_mib": 1251.48828125,
+        "n_train": 4483,
+        "batches_per_epoch": 281,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.07418678899669191,
+          "map50_95": 0.027729233358776646
+        },
+        "blurred": {
+          "map50": 0.04644741243307674,
+          "map50_95": 0.019356152664030467
+        },
+        "evaluated_split": "val"
+      },
+      "base_both": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 1409.6267651639973,
+        "peak_sampled_rss_mib": 1266.51953125,
+        "n_train": 4620,
+        "batches_per_epoch": 289,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.09120462914773432,
+          "map50_95": 0.036318537928676335
+        },
+        "blurred": {
+          "map50": 0.02988970466684921,
+          "map50_95": 0.009391276579845868
+        },
+        "evaluated_split": "val"
+      },
+      "base_synthetic_matched_volume": {
+        "model": "yolo26n.yaml",
+        "pretrained": false,
+        "seed": 42,
+        "device": "cpu",
+        "epochs": 12,
+        "image_size": 224,
+        "batch": 16,
+        "threads": 5,
+        "fit_seconds": 562.4597557089983,
+        "peak_sampled_rss_mib": 1281.23046875,
+        "n_train": 1693,
+        "batches_per_epoch": 106,
+        "torch": "2.8.0+cpu",
+        "ultralytics": "8.4.231",
+        "clean": {
+          "map50": 0.0415378491077882,
+          "map50_95": 0.013363180795978771
+        },
+        "blurred": {
+          "map50": 0.028002910797921943,
+          "map50_95": 0.008476235728104579
+        },
+        "evaluated_split": "val"
+      }
+    }
+  }
+}

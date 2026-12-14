@@ -1,0 +1,57 @@
+# Локальные данные и результаты запусков, включая символьные ссылки
+/data
+/artifacts
+/runs
+/datasets
+/.cache/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+*.py[cod]
+
+# В Label Studio публикуем только интерфейсы
+/label_studio/*
+!/label_studio/01_texts/
+!/label_studio/02_images/
+/label_studio/01_texts/*
+/label_studio/02_images/*
+!/label_studio/01_texts/text_labeling.xml
+!/label_studio/02_images/image_labeling.xml
+
+# Рабочие материалы, черновики и версия с ФИО для сдачи
+/docs/annotation_codebook_v1.docx
+/docs/defense.md
+/docs/study_audit.md
+/docs/prompts/ai_enrichment*
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+*.xlsx
+*.parquet
+*.jsonl
+*.csv
+*.jpg
+*.jpeg
+*.webp
+*.png
+*.npy
+*.npz
+*.pt
+*.pth
+*.onnx
+*.joblib
+*.pkl
+*.safetensors
+*.log
+
+# Настройки среды
+.env
+.env.*
+*.pem
+*.key
+.vscode/
+.idea/
+.DS_Store
+.venv-study/
