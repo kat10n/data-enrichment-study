@@ -1,14 +1,12 @@
 """Reproduce the two joint projections and the Inception FID of the study data."""
 import argparse
-from pathlib import Path
 import json
 
 import numpy as np
-from train_caltech import ROOT, load_datasets
+from study import ROOT, SEED, STUDY
+from train_caltech import load_datasets
 
-DATA = ROOT / 'artifacts/study_data_3000_v2'
 OUT = ROOT / 'artifacts/study_quality_v2'
-SEED = 42
 
 
 def project(name, features, groups, labels, ids):
@@ -42,7 +40,7 @@ def texts():
 
     rows, groups = [], []
     for group in ['base', 'manual', 'synthetic']:
-        for line in (DATA / f'texts/{group}.jsonl').read_text().splitlines():
+        for line in (STUDY / f'texts/{group}.jsonl').read_text().splitlines():
             row = json.loads(line)
             if group == 'base' and row['split'] != 'train':
                 continue
@@ -104,7 +102,7 @@ def fid(x, y):
 
 
 def photos():
-    base, manual, synthetic = load_datasets(DATA)
+    base, manual, synthetic = load_datasets(STUDY)
     real = base['train'] + base['val'] + base['test']
     frames = real + synthetic + manual
     assert (len(real), len(synthetic), len(manual)) == (3000, 3000, 137)
@@ -129,7 +127,7 @@ def photos():
 
 def photo_map():
     from sklearn.decomposition import PCA
-    base, manual, synthetic = load_datasets(DATA)
+    base, manual, synthetic = load_datasets(STUDY)
     frames = base['train'] + base['val'] + base['test'] + synthetic + manual
     parts = []
     for start in range(0, len(frames), 128):

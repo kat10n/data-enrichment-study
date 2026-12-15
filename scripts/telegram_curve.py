@@ -2,12 +2,12 @@
 from collections import Counter
 from random import Random
 
-from train_telegram import (ROOT, SEED, evaluate, fit_model, read_jsonl, sample_matched,
-                            training_sets, write_json)
+from study import ROOT, SEED, STUDY, read_jsonl, training_sets, write_json
+from train_telegram import evaluate, fit_model, sample_matched
 
 
 def main():
-    data = ROOT / 'artifacts/study_data_3000/texts'
+    data = STUDY / 'texts'
     base = read_jsonl(data / 'base.jsonl')
     train = [r for r in base if r['split'] == 'train']
     validation = [r for r in base if r['split'] == 'val']
@@ -29,8 +29,7 @@ def main():
     for percent in (25, 50, 75, 100):
         real, hand, generated, matched = [portion(rows, percent) for rows in
                                           (train, manual, synthetic, control)]
-        cases = training_sets(real, hand, generated)
-        cases['base_synthetic_matched_volume'] = real + matched
+        cases = training_sets(real, hand, generated, matched)
         for key, rows in cases.items():
             model, _ = fit_model(rows)
             curve.append(dict(variant=key, percent=percent, n=len(rows),

@@ -14,28 +14,15 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
-ROOT = Path(__file__).resolve().parents[1]
+from study import ROOT, SEED, STUDY, read_json, read_jsonl, write_json
+
 DATA = ROOT / 'data'
-SEED = 42
 SPLITS = ('train', 'val', 'test')
 AUGMENTATIONS = ('mirror_crop', 'rotate', 'exposure', 'noise_blur')
 PHOTO_BATCHES = (
     'batch_400', 'batch_200_fresh', 'batch_400_fresh', 'batch_400_text_to_image',
     'batch_600_text_to_image', 'batch_1000_text_to_image',
 )
-
-
-def read_json(path):
-    return json.loads(path.read_text(encoding='utf-8'))
-
-
-def read_jsonl(path):
-    with path.open(encoding='utf-8') as f:
-        return [json.loads(line) for line in f if line.strip()]
-
-
-def write_json(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
 def write_jsonl(path, rows):
@@ -216,12 +203,11 @@ def replace_duplicate(train, source_root):
     train['images'][train['images'].index(original)] = image
 
 
-def build_photos(output, seed, unique=False):
+def build_photos(output, seed):
     output.mkdir()
     source_root = DATA / 'images/caltech'
     base = {split: read_json(DATA / f'processed/caltech_{split}.json') for split in SPLITS}
-    if unique:
-        replace_duplicate(base['train'], source_root)
+    replace_duplicate(base['train'], source_root)
     rng = Random(seed)
     for split in SPLITS:
         data = base[split]
@@ -235,11 +221,10 @@ def build_photos(output, seed, unique=False):
             data['annotations'] = [a for a in data['annotations'] if a['image_id'] in kept]
         write_json(output / f'{split}.coco.json', data)
 
-    if unique:
-        hashes = {hashlib.sha256((source_root / im['file_name']).read_bytes()).digest()
-                  for part in base.values() for im in part['images']}
-        if len(hashes) != 3000:
-            raise ValueError('Expected 3,000 unique source images')
+    hashes = {hashlib.sha256((source_root / im['file_name']).read_bytes()).digest()
+              for part in base.values() for im in part['images']}
+    if len(hashes) != 3000:
+        raise ValueError('Expected 3,000 unique source images')
     train = base['train']
     lookup = boxes_by_image(train)
     synthetic_dir = output / 'synthetic'
@@ -311,9 +296,10 @@ def build_photos(output, seed, unique=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/study_data_3000')
+    parser.add_argument('--output', type=Path, default=STUDY)
     parser.add_argument('--seed', type=int, default=SEED)
-    parser.add_argument('--unique-photos', action='store_true', help='Use the corrected Caltech v2 train split')
+    # Старые команды сборки v2 продолжают работать.
+    parser.add_argument('--unique-photos', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     output = args.output.resolve()
     if output.exists():
@@ -322,11 +308,10 @@ def main():
     with TemporaryDirectory(dir=output.parent) as temp:
         stage = Path(temp) / 'study'
         stage.mkdir()
-        stats = {'seed': args.seed, 'photos': build_photos(stage / 'photos', args.seed, args.unique_photos),
+        stats = {'version': 2, 'seed': args.seed,
+                 'photos': build_photos(stage / 'photos', args.seed),
                  'texts': build_text(stage / 'texts', args.seed)}
-        if args.unique_photos:
-            stats['version'] = 2
-            stats['photos']['replacement'] = read_json(ROOT / 'results/caltech_replacement.json')
+        stats['photos']['replacement'] = read_json(ROOT / 'results/caltech_replacement.json')
         write_json(stage / 'summary.json', stats)
         stage.rename(output)
     print(json.dumps(stats, ensure_ascii=False, indent=2), flush=True)

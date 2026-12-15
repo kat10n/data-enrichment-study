@@ -6,7 +6,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import unicodedata
 import zipfile
 
 import numpy as np
@@ -26,11 +25,6 @@ RUSSIAN_STOP_WORDS = set('''а без более бы был была были �
 STOP_WORDS = RUSSIAN_STOP_WORDS | set(ENGLISH_STOP_WORDS)
 URL_PATTERN = r'(?:https?://|www\.|t\.me/)\S+'
 PROMO_WORDS = ['free', 'win', 'заработок', 'доход', 'деньги', 'бонус', 'подарок', 'удалённо']
-
-
-def normalise_text(text: str) -> str:
-    text = unicodedata.normalize('NFKC', text).casefold()
-    return re.sub(r'\s+', ' ', re.sub('[\u200b-\u200d\ufeff]', '', text)).strip()
 
 
 def tokens(text: str) -> list[str]:

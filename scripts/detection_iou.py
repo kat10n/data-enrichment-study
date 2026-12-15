@@ -5,7 +5,8 @@ from pathlib import Path
 from statistics import mean, median
 from tempfile import TemporaryDirectory
 
-from train_caltech import ROOT, VARIANTS
+from study import ROOT, STUDY
+from train_caltech import VARIANTS
 
 os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / ".cache/course_yolo/settings"))
 os.environ.setdefault("YOLO_OFFLINE", "true")
@@ -53,7 +54,7 @@ class Localization(DetectionValidator):
 
     def get_stats(self):
         # Compute each camera's AP from its own ranked detections before stats are cleared.
-        test = ROOT / "artifacts/study_data_3000_v2/photos/test.coco.json"
+        test = STUDY / "photos/test.coco.json"
         cameras = {Path(x["file_name"]).stem: x["location"]
                    for x in json.loads(test.read_text())["images"]}
         names = list(self.metrics.box.image_metrics)

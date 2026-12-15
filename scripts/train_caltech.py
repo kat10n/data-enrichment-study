@@ -1,4 +1,4 @@
-"""Assemble four Caltech comparisons and train a YOLO26n detector from scratch."""
+"""Assemble five Caltech comparisons and train a YOLO26n detector from scratch."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-import json
 from math import ceil
 import os
 from pathlib import Path
@@ -16,7 +15,8 @@ from threading import Event, Thread
 from time import perf_counter
 
 
-ROOT = Path(__file__).resolve().parents[1]
+from study import ROOT, SEED, STUDY, read_json, read_jsonl, training_sets, write_json
+
 DATA = ROOT / 'data'
 VARIANTS = ('base', 'base_manual', 'base_synthetic', 'base_both', 'base_synthetic_matched_volume')
 
@@ -30,12 +30,8 @@ class Frame:
     parent: str | None = None
 
 
-def save_json(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-
-
 def read_frames(coco, image_root, prefix='', parents=None):
-    data = json.loads(coco.read_text(encoding='utf-8'))
+    data = read_json(coco)
     images = {row['id']: row for row in data['images']}
     if len(images) != len(data['images']):
         raise ValueError(f'Duplicate COCO image ID: {coco}')
@@ -67,35 +63,21 @@ def read_frames(coco, image_root, prefix='', parents=None):
     return frames
 
 
-def load_datasets(study_data=None):
-    splits = {name: DATA / f'processed/caltech_{name}.json' for name in ('train', 'val', 'test')}
-    synthetic_batches = sorted((DATA / 'synthetic/caltech').glob('batch_*'))
-    if study_data is not None:
-        splits = {name: study_data / 'photos' / f'{name}.coco.json' for name in splits}
-        synthetic_batches = [study_data / 'photos/synthetic']
+def load_datasets(study_data=STUDY):
+    photos = study_data / 'photos'
     base = {
-        name: read_frames(path, DATA / 'images/caltech') for name, path in splits.items()
+        name: read_frames(photos / f'{name}.coco.json', DATA / 'images/caltech')
+        for name in ('train', 'val', 'test')
     }
     cameras = [{frame.camera for frame in frames} for frames in base.values()]
     if None in set.union(*cameras) or sum(map(len, cameras)) != len(set.union(*cameras)):
         raise ValueError('Base splits must have distinct camera groups')
     manual_dir = DATA / 'real/final/photos'
     manual = read_frames(manual_dir / 'annotations.coco.json', manual_dir, 'manual_')
-    synthetic = []
-    for batch in synthetic_batches:
-        if not batch.is_dir():
-            continue
-        reviewed = batch / 'reviewed_train.coco.json'
-        coco = reviewed if reviewed.is_file() else batch / 'annotations.coco.json'
-        if not coco.is_file():
-            continue
-        parents = {}
-        with (batch / 'sources.jsonl').open(encoding='utf-8') as sources:
-            for line in sources:
-                row = json.loads(line)
-                if row.get('parent_id'):
-                    parents[row['file_name']] = row['parent_id']
-        synthetic.extend(read_frames(coco, batch, f'{batch.name}_', parents))
+    folder = photos / 'synthetic'
+    parents = {row['file_name']: row['parent_id'] for row in read_jsonl(folder / 'sources.jsonl')
+               if row.get('parent_id')}
+    synthetic = read_frames(folder / 'annotations.coco.json', folder, 'synthetic_', parents)
     train_ids = {f.id for f in base['train']}
     if any(frame.parent and frame.parent not in train_ids for frame in synthetic):
         raise ValueError('An augmented frame has a parent outside base train')
@@ -114,14 +96,9 @@ def sample_classes(frames, counts, rng):
     ]
 
 
-def make_cases(profile, folds, seed, base, manual, synthetic):
+def make_cases(folds, seed, base, manual, synthetic):
     rng = random.Random(seed)
     train, validation, test = (base[name] for name in ('train', 'val', 'test'))
-    if profile == 'pilot':
-        train = sample_classes(train, {'animal': 80, 'empty': 80}, rng)
-        validation = sample_classes(validation, {'animal': 40, 'empty': 40}, rng)
-        test = sample_classes(test, {'animal': 40, 'empty': 40}, rng)
-        manual = sample_classes(manual, {'animal': 30, 'empty': 30}, rng)
     if folds:
         groups = defaultdict(list)
         for frame in train:
@@ -140,20 +117,12 @@ def make_cases(profile, folds, seed, base, manual, synthetic):
     for name, train, validation in splits:
         ids = {f.id for f in train}
         eligible = [f for f in synthetic if f.parent is None or f.parent in ids]
-        if profile == 'pilot':
-            eligible = sample_classes(eligible, {'animal': 80, 'empty': 80}, rng)
         control = sample_classes(eligible, label_counts(manual), rng)
-        cases = {
-            'base': train,
-            'base_manual': train + manual,
-            'base_synthetic': train + eligible,
-            'base_both': train + manual + eligible,
-            'base_synthetic_matched_volume': train + control,
-        }
+        cases = training_sets(train, manual, eligible, control)
         yield name, cases, validation, test
 
 
-def prepare(output, profile, folds, seed, raster_size, study_data=None):
+def prepare(output, folds, seed, raster_size, study_data):
     base, manual, synthetic = load_datasets(study_data)
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as temporary:
@@ -184,7 +153,7 @@ def prepare(output, profile, folds, seed, raster_size, study_data=None):
             return [frame.id for frame in frames]
 
         manifest = {}
-        for fold, variants, validation, test in make_cases(profile, folds, seed, base, manual, synthetic):
+        for fold, variants, validation, test in make_cases(folds, seed, base, manual, synthetic):
             (stage / fold).mkdir()
             validation_ids = write_list(stage / fold / 'val.txt', validation)
             test_ids = write_list(stage / fold / 'test.txt', test)
@@ -198,9 +167,9 @@ def prepare(output, profile, folds, seed, raster_size, study_data=None):
                     'val': f'{fold}/val.txt', 'test': f'{fold}/test.txt', 'names': {0: 'animal'},
                 }
                 # JSON is a YAML subset. Ultralytics reads the generated file as YAML.
-                save_json(stage / fold / f'{name}.yaml', config)
+                write_json(stage / fold / f'{name}.yaml', config)
                 manifest[fold]['variants'][name] = {'ids': train_ids, 'by_class': label_counts(frames)}
-        save_json(stage / 'manifest.json', manifest)
+        write_json(stage / 'manifest.json', manifest)
         if raster_size:
             from PIL import Image
 
@@ -233,7 +202,7 @@ def train(output, folds, variants, epochs, size, batch, device, seed, threads, o
 
     yolo_settings.update({'sync': False})
     torch.set_num_threads(threads)
-    manifest = json.loads((output / 'datasets/manifest.json').read_text())
+    manifest = read_json(output / 'datasets/manifest.json')
     for fold, split in manifest.items():
         if only_fold and fold != f'fold_{only_fold:02d}':
             continue
@@ -265,7 +234,7 @@ def train(output, folds, variants, epochs, size, batch, device, seed, threads, o
             }
             meta_path = run / 'run.json'
             if meta_path.is_file():
-                done = json.loads(meta_path.read_text())
+                done = read_json(meta_path)
                 if any(done.get(key) != value for key, value in common.items()):
                     raise ValueError(f'Training settings changed for {run}; use a new output directory')
                 # A re-evaluated final checkpoint has no new per-epoch validation history.
@@ -309,59 +278,56 @@ def train(output, folds, variants, epochs, size, batch, device, seed, threads, o
                 'torch': torch.__version__, 'ultralytics': __version__,
             }
             checkpoint = YOLO(run / 'weights' / ('last.pt' if folds else 'best.pt'))
-            distorted_config = json.loads(config.read_text())
+            distorted_config = read_json(config)
             distorted_config[source_split] = str(blurred / 'images')
             distorted_yaml = run / 'blurred.yaml'
-            save_json(distorted_yaml, distorted_config)
+            write_json(distorted_yaml, distorted_config)
             for kind, evaluation_yaml in [('clean', config), ('blurred', distorted_yaml)]:
                 scores = checkpoint.val(data=str(evaluation_yaml), split=source_split, imgsz=size,
                                         batch=batch, workers=0, device=device, plots=False,
                                         project=str(run), name=kind)
                 result[kind] = {'map50': float(scores.box.map50), 'map50_95': float(scores.box.map)}
             result['evaluated_split'] = source_split
-            save_json(meta_path, result)
+            write_json(meta_path, result)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/caltech_training/pilot')
-    parser.add_argument('--profile', choices=('pilot', 'full'), default='pilot')
+    parser.add_argument('--output', type=Path, required=True)
+    # Совместимость с командами из журнала экспериментов.
+    parser.add_argument('--profile', choices=['full'], help=argparse.SUPPRESS)
     parser.add_argument('--folds', type=int, choices=(5, 10))
     parser.add_argument('--only-fold', type=int, help='Run one numbered fold in a separate process')
     parser.add_argument('--variants', nargs='+', choices=VARIANTS, default=VARIANTS)
-    parser.add_argument('--epochs', type=int, default=4)
-    parser.add_argument('--size', type=int, default=160)
+    parser.add_argument('--epochs', type=int, default=12)
+    parser.add_argument('--size', type=int, default=224)
     parser.add_argument('--batch', type=int, default=16)
-    parser.add_argument('--threads', type=int, default=4)
+    parser.add_argument('--threads', type=int, default=6)
     parser.add_argument('--device', default='cpu')
-    parser.add_argument('--seed', type=int, default=42)
+    parser.add_argument('--seed', type=int, default=SEED)
     parser.add_argument('--prepare-only', action='store_true')
-    parser.add_argument('--study-data', type=Path,
+    parser.add_argument('--study-data', type=Path, default=STUDY,
                         help='Use the splits and synthetic COCO produced by build_study_data.py')
     parser.add_argument('--raster-cache', action='store_true',
                         help='Stage lossless resized copies at --size to avoid repeated decoding')
     args = parser.parse_args()
     if args.only_fold is not None and not 1 <= args.only_fold <= (args.folds or 0):
         parser.error('--only-fold must be between 1 and --folds')
-    if (args.folds or args.study_data) and args.profile != 'full':
-        parser.error('--folds and --study-data require --profile full')
     if min(args.epochs, args.batch, args.threads) < 1 or args.size < 64 or args.size % 32:
         parser.error('Use positive settings and an image size divisible by 32, at least 64')
     output = args.output.resolve()
     datasets = output / 'datasets'
-    spec = {'profile': args.profile, 'folds': args.folds, 'seed': args.seed}
-    study_data = args.study_data.resolve() if args.study_data else None
-    if study_data:
-        if not (study_data / 'photos/synthetic/annotations.coco.json').is_file():
-            parser.error('Build the study datasets before training')
-        spec['study_data'] = str(study_data)
+    study_data = args.study_data.resolve()
+    if not (study_data / 'photos/synthetic/annotations.coco.json').is_file():
+        parser.error('Build the study datasets before training')
+    spec = {'profile': 'full', 'folds': args.folds, 'seed': args.seed, 'study_data': str(study_data)}
     raster_size = args.size if args.raster_cache else None
     if raster_size:
         spec['raster_size'] = raster_size
     if not datasets.exists():
-        prepare(datasets, args.profile, args.folds, args.seed, raster_size, study_data)
-        save_json(output / 'dataset_spec.json', spec)
-    elif json.loads((output / 'dataset_spec.json').read_text()) != spec:
+        prepare(datasets, args.folds, args.seed, raster_size, study_data)
+        write_json(output / 'dataset_spec.json', spec)
+    elif read_json(output / 'dataset_spec.json') != spec:
         parser.error('Dataset settings changed; choose a new --output directory')
     if not args.prepare_only:
         train(output, args.folds, args.variants, args.epochs, args.size, args.batch,

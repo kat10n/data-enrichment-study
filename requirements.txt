@@ -3,6 +3,7 @@ numpy>=2,<3
 pyarrow>=18,<27
 matplotlib>=3.9,<4
 seaborn>=0.13,<0.14
+scipy>=1.11,<2
 scikit-learn>=1.5,<2
 pillow>=11,<14
 nbformat>=5.10,<6

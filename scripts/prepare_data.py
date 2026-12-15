@@ -12,10 +12,8 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
-import re
 import shutil
 import time
-import unicodedata
 from urllib.request import Request, urlopen
 import zipfile
 
@@ -26,11 +24,11 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
 from sklearn.model_selection import StratifiedGroupKFold
 
-ROOT = Path(__file__).resolve().parents[1]
+from study import ROOT, SEED, normalise_text
+
 RAW = ROOT / 'data/raw'
 PROCESSED = ROOT / 'data/processed'
 ARTIFACTS = ROOT / 'artifacts'
-SEED = 42
 GCP = 'https://storage.googleapis.com/public-datasets-lila/'
 IMAGE_BASE = GCP + 'caltech-unzipped/cct_images/'
 IMAGE_MIRROR = 'https://lilawildlife.blob.core.windows.net/lila-wildlife/caltech-unzipped/cct_images/'
@@ -76,12 +74,6 @@ def download(url: str, path: Path, retries: int = 4) -> Path:
                 raise
             time.sleep(2 ** attempt)
     raise RuntimeError('Unreachable')
-
-
-def normalise_text(text: str) -> str:
-    text = unicodedata.normalize('NFKC', text).casefold()
-    text = re.sub('[\u200b-\u200d\ufeff]', '', text)
-    return re.sub(r'\s+', ' ', text).strip()
 
 
 def group_text_templates(clean: pd.DataFrame, threshold: float = .90) -> tuple[np.ndarray, dict]:

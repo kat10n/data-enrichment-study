@@ -9,8 +9,8 @@ import numpy as np
 from sklearn.base import clone
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.metrics import log_loss
-from train_telegram import (ROOT, SEED, evaluate, fit_model, read_jsonl, sample_matched,
-                            training_sets, write_json)
+from study import ROOT, SEED, STUDY, read_jsonl, training_sets, write_json
+from train_telegram import evaluate, fit_model, sample_matched
 
 
 def trace(rows, validation, reference):
@@ -40,7 +40,7 @@ def trace(rows, validation, reference):
 
 
 def main():
-    data = ROOT / "artifacts/study_data_3000/texts"
+    data = STUDY / 'texts'
     report = json.loads((ROOT / "results/telegram.json").read_text())
     for key, digest in report["input_sha256"].items():
         if hashlib.sha256((data / f"{key}.jsonl").read_bytes()).hexdigest() != digest:
@@ -48,9 +48,8 @@ def main():
     base, hand, synthetic = [read_jsonl(data / f"{k}.jsonl") for k in ("base", "manual", "synthetic")]
     train = [r for r in base if r["split"] == "train"]
     val = [r for r in base if r["split"] == "val"]
-    cases = training_sets(train, hand, synthetic)
     control = sample_matched(synthetic, Counter(r["label"] for r in hand), Random(SEED))
-    cases["base_synthetic_matched_volume"] = train + control
+    cases = training_sets(train, hand, synthetic, control)
     curves = {k: trace(rows, val, report["variants"][k]) for k, rows in cases.items()}
     write_json(ROOT / "results/telegram_convergence.json", curves)
 

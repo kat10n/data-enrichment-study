@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import hashlib
-import json
 from pathlib import Path
 from random import Random
 import re
@@ -15,7 +14,6 @@ from time import perf_counter
 
 import joblib
 import numpy as np
-import pyarrow.parquet as pq
 import sklearn
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -30,7 +28,7 @@ from sklearn.metrics import (
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import make_pipeline
 
-from prepare_data import ROOT, SEED, normalise_text, write_json
+from study import SEED, STUDY, normalise_text, read_jsonl, training_sets, write_json
 
 VECTOR_CONFIG = dict(
     analyzer='char_wb', ngram_range=(3, 5), min_df=2, max_features=40_000,
@@ -38,11 +36,6 @@ VECTOR_CONFIG = dict(
 )
 MODEL_CONFIG = dict(solver='lbfgs', max_iter=1000, random_state=SEED)
 THRESHOLD = 0.5
-
-
-def read_jsonl(path):
-    with path.open(encoding='utf-8') as handle:
-        return [json.loads(line) for line in handle]
 
 
 def evaluate(model, rows):
@@ -66,15 +59,6 @@ def fit_model(rows):
     start = perf_counter()
     model.fit([row['text'] for row in rows], [row['label'] for row in rows])
     return model, perf_counter() - start
-
-
-def training_sets(train, manual, synthetic):
-    return {
-        'base': train,
-        'base_manual': train + manual,
-        'base_synthetic': train + synthetic,
-        'base_both': train + manual + synthetic,
-    }
 
 
 def sample_matched(synthetic, class_counts, rng):
@@ -133,8 +117,7 @@ def run_grouped_cv(stage, report, base, manual, synthetic, folds):
             raise ValueError(f'Fold {fold} must contain both classes in train and evaluation')
         rng = Random(SEED + fold)
         control = sample_matched(synthetic, class_counts, rng)
-        variants = training_sets(train, manual, synthetic)
-        variants['base_synthetic_matched_volume'] = train + control
+        variants = training_sets(train, manual, synthetic, control)
         noise_rng = Random(SEED + fold)
         noisy = [dict(row, text=noisy_text(row['text'], noise_rng)) for row in evaluation]
         fold_ids.append({
@@ -160,7 +143,7 @@ def run_grouped_cv(stage, report, base, manual, synthetic, folds):
                 confusion[i] += (label and prediction, not label and prediction, label and not prediction)
         print(f'Fold {fold}/{folds}: {len(train)} base train, {len(evaluation)} evaluation', flush=True)
     report.update({
-        'run_type': 'grouped_cv_pilot',
+        'run_type': 'grouped_cv_study',
         'evaluation': 'StratifiedGroupKFold within base train, group template_group',
         'eval_sizes': [len(fold['base_eval']) for fold in fold_ids],
         'noise': 'Swap two distinct neighboring internal Cyrillic letters with probability 0.1 per word of length >= 4',
@@ -210,32 +193,18 @@ def check_inputs(splits, manual, synthetic):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/telegram_training/pilot')
+    parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--folds', choices=(5, 10), type=int, help='Run grouped cross-validation on base train')
-    parser.add_argument('--study-data', type=Path,
+    parser.add_argument('--study-data', type=Path, default=STUDY,
                         help='Use the text splits produced by build_study_data.py')
     args = parser.parse_args()
     if args.output.exists():
         parser.error(f'Output directory already exists: {args.output}')
-    data = ROOT / 'data'
-    inputs = {
-        'base': data / 'processed/telegram.parquet',
-        'manual': data / 'real/final/texts.jsonl',
-        'synthetic': data / 'synthetic/telegram/batch_200_general/messages.parquet',
-    }
-    if args.study_data:
-        inputs = {name: args.study_data / 'texts' / f'{name}.jsonl' for name in inputs}
-        base = read_jsonl(inputs['base'])
-        synthetic = read_jsonl(inputs['synthetic'])
-    else:
-        base = pq.read_table(
-            inputs['base'], columns=['sample_id', 'text', 'label', 'template_group', 'split'],
-        ).to_pylist()
-        synthetic = pq.read_table(
-            inputs['synthetic'], columns=['sample_id', 'text', 'label', 'split'],
-        ).to_pylist()
-    manual = read_jsonl(inputs['manual'])
-    manual = [dict(row, label=row['label_id']) for row in manual]
+    inputs = {name: args.study_data / 'texts' / f'{name}.jsonl'
+              for name in ('base', 'manual', 'synthetic')}
+    base = read_jsonl(inputs['base'])
+    synthetic = read_jsonl(inputs['synthetic'])
+    manual = [dict(row, label=row['label_id']) for row in read_jsonl(inputs['manual'])]
     if any(row['split'] != 'train' for row in synthetic):
         raise ValueError('Synthetic rows must belong to train')
     splits = {name: [row for row in base if row['split'] == name] for name in ('train', 'val', 'test')}
@@ -245,7 +214,7 @@ def main():
     train = splits['train']
     args.output.parent.mkdir(parents=True, exist_ok=True)
     report = {
-        'run_type': 'study' if args.study_data else 'pilot',
+        'run_type': 'study',
         'algorithm': 'TF-IDF and logistic regression',
         'seed': SEED,
         'scikit_learn_version': sklearn.__version__,
@@ -261,20 +230,16 @@ def main():
         stage.mkdir()
         if args.folds:
             run_grouped_cv(stage, report, train, manual, synthetic, args.folds)
-            if args.study_data:
-                report['run_type'] = 'grouped_cv_study'
             write_json(stage / 'metrics.json', report)
             stage.rename(args.output)
             return
-        variants = training_sets(train, manual, synthetic)
-        if args.study_data:
-            class_counts = Counter(row['label'] for row in manual)
-            control = sample_matched(synthetic, class_counts, Random(SEED))
-            variants['base_synthetic_matched_volume'] = train + control
-            rng = Random(SEED)
-            noisy = [dict(row, text=noisy_text(row['text'], rng)) for row in splits['test']]
-            report['matched_volume_by_label'] = dict(class_counts)
-            report['matched_synthetic_ids'] = [row['sample_id'] for row in control]
+        class_counts = Counter(row['label'] for row in manual)
+        control = sample_matched(synthetic, class_counts, Random(SEED))
+        variants = training_sets(train, manual, synthetic, control)
+        rng = Random(SEED)
+        noisy = [dict(row, text=noisy_text(row['text'], rng)) for row in splits['test']]
+        report['matched_volume_by_label'] = dict(class_counts)
+        report['matched_synthetic_ids'] = [row['sample_id'] for row in control]
         for name, rows in variants.items():
             model, elapsed = fit_model(rows)
             result = {
@@ -283,8 +248,7 @@ def main():
                 'fit_seconds': elapsed,
                 **{split: evaluate(model, splits[split])[0] for split in ('val', 'test')},
             }
-            if args.study_data:
-                result['noisy_test'] = evaluate(model, noisy)[0]
+            result['noisy_test'] = evaluate(model, noisy)[0]
             joblib.dump(model, stage / f'{name}.joblib', compress=3)
             report['variants'][name] = result
             print(f'{name}: n={len(rows)}, test spam F1={result["test"]["spam_f1"]:.4f}, '
