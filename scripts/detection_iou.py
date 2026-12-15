@@ -14,7 +14,7 @@ os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache/matplotlib"))
 import torch
 from ultralytics import YOLO
 from ultralytics.models.yolo.detect import DetectionValidator
-from ultralytics.utils.metrics import box_iou
+from ultralytics.utils.metrics import DetMetrics, box_iou
 
 CONFIDENCE = 0.25
 MIN_IOU = 0.50
@@ -52,10 +52,23 @@ class Localization(DetectionValidator):
         return super()._process_batch(preds, batch)
 
     def get_stats(self):
+        # Compute each camera's AP from its own ranked detections before stats are cleared.
+        test = ROOT / "artifacts/study_data_3000_v2/photos/test.coco.json"
+        cameras = {Path(x["file_name"]).stem: x["location"]
+                   for x in json.loads(test.read_text())["images"]}
+        names = list(self.metrics.box.image_metrics)
+        assert len(names) == len(cameras) == len(self.metrics.stats["conf"])
+        by_camera = {}
+        for camera in sorted(set(cameras.values()), key=int):
+            ids = [i for i, name in enumerate(names) if cameras[Path(name).stem] == camera]
+            local = DetMetrics(names=self.metrics.names)
+            local.stats = {k: [v[i] for i in ids] for k, v in self.metrics.stats.items()}
+            local.process()
+            by_camera[camera] = {"frames": len(ids), "map50_95": float(local.box.map)}
         result = super().get_stats()
         n = len(self.pairs)
         self.metrics.localization = {
-            "frames": self.frames, "targets": self.targets, "predictions": self.detections,
+            "cameras": by_camera, "frames": self.frames, "targets": self.targets, "predictions": self.detections,
             "tp": n, "fp": self.detections - n, "fn": self.targets - n,
             "mean_iou_tp": mean(self.pairs) if n else None,
             "median_iou_tp": median(self.pairs) if n else None,
@@ -66,7 +79,7 @@ class Localization(DetectionValidator):
 
 def main():
     torch.set_num_threads(2)
-    base = ROOT / "artifacts/caltech_training/study3000"
+    base = ROOT / "artifacts/caltech_training/study3000_v2"
     runs = {}
     (ROOT / ".cache").mkdir(exist_ok=True)
     with TemporaryDirectory(dir=ROOT / ".cache") as tmp:
@@ -86,8 +99,8 @@ def main():
             if abs(metrics.box.map - config["clean"]["map50_95"]) > 1e-6:
                 raise ValueError(f"Holdout mAP mismatch for {key}")
             runs[key] = stats
-    report = dict(split="test", confidence=CONFIDENCE, min_iou=MIN_IOU, variants=runs)
-    (ROOT / "results/detection_iou.json").write_text(json.dumps(report, indent=2) + "\n")
+    report = dict(version=2, split="test", confidence=CONFIDENCE, min_iou=MIN_IOU, variants=runs)
+    (ROOT / "results/detection_iou_v2.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":

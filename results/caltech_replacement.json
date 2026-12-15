@@ -1,0 +1,26 @@
+{
+ "previous_id": "58823baa-23d2-11e8-a6a3-ec086b02610b",
+ "retained_id": "59310064-23d2-11e8-a6a3-ec086b02610b",
+ "image": {
+  "seq_num_frames": 1,
+  "date_captured": "2013-01-27 06:25:33",
+  "seq_id": "701013e8-5567-11e8-a0e8-dca9047ef277",
+  "height": 1920,
+  "width": 2560,
+  "location": "120",
+  "rights_holder": "Erin Boydston",
+  "file_name": "591fd344-23d2-11e8-a6a3-ec086b02610b.jpg",
+  "id": "591fd344-23d2-11e8-a6a3-ec086b02610b",
+  "frame_num": 1
+ },
+ "bbox": [
+  1782.4,
+  336.0,
+  732.7999999999997,
+  780.8000000000002
+ ],
+ "sha256": "7cf97df1a4ddc1206448ff93c5e545d9ed8264b1aab1aa1eb417b31136065b6c",
+ "split": "train",
+ "validation_fold": 2,
+ "source_url": "https://storage.googleapis.com/public-datasets-lila/caltech-unzipped/cct_images/591fd344-23d2-11e8-a6a3-ec086b02610b.jpg"
+}

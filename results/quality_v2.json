@@ -1,0 +1,73 @@
+{
+ "samples": {
+  "seed": 42,
+  "photos": {
+   "base": {
+    "train": 2000,
+    "val": 500,
+    "test": 500
+   },
+   "synthetic": {
+    "text_to_image": {
+     "animal": 1350,
+     "empty": 1350
+    },
+    "code_augmentation": {
+     "empty": 150,
+     "animal": 150
+    }
+   },
+   "augmentation_methods": {
+    "mirror_crop": 75,
+    "rotate": 73,
+    "exposure": 77,
+    "noise_blur": 75
+   },
+   "synthetic_boxes": 1552
+  },
+  "texts": {
+   "original_pool": 21318,
+   "base": {
+    "train": 2100,
+    "val": 450,
+    "test": 450
+   },
+   "synthetic": {
+    "spam": 1500,
+    "not_spam": 1500
+   },
+   "manual": {
+    "0": 70,
+    "1": 53
+   },
+   "excluded_translated": 77
+  },
+  "version": 2
+ },
+ "photos": {
+  "0": {
+   "real_near_synth": 0.1066,
+   "real_share": 0.4
+  },
+  "1": {
+   "real_near_synth": 0.13406666666666667,
+   "real_share": 0.4
+  }
+ },
+ "texts": {
+  "0": {
+   "real_near_synth": 0.15073333333333333,
+   "real_share": 0.4117647058823529
+  },
+  "1": {
+   "real_near_synth": 0.03573333333333333,
+   "real_share": 0.4117647058823529
+  }
+ },
+ "fid": {
+  "fid_3000": 76.90721374480512,
+  "real_real_1500": 28.68749828611135,
+  "real_synthetic_1500": 90.80657186991726,
+  "real_direct_1500": 105.23874025363466
+ }
+}

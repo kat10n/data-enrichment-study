@@ -268,7 +268,9 @@ def train(output, folds, variants, epochs, size, batch, device, seed, threads, o
                 done = json.loads(meta_path.read_text())
                 if any(done.get(key) != value for key, value in common.items()):
                     raise ValueError(f'Training settings changed for {run}; use a new output directory')
-                if (run / 'results.csv').is_file():
+                # A re-evaluated final checkpoint has no new per-epoch validation history.
+                reused = folds and done.get('reused_train') and (run / 'weights/last.pt').is_file()
+                if (run / 'results.csv').is_file() or reused:
                     print(f'Готовый прогон: {fold}/{variant}', flush=True)
                     continue
             if run.exists():

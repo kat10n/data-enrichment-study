@@ -6,8 +6,8 @@ import json
 import numpy as np
 from train_caltech import ROOT, load_datasets
 
-DATA = ROOT / 'artifacts/study_data_3000'
-OUT = ROOT / 'artifacts/study_quality'
+DATA = ROOT / 'artifacts/study_data_3000_v2'
+OUT = ROOT / 'artifacts/study_quality_v2'
 SEED = 42
 
 

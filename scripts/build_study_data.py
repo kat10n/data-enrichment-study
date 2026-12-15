@@ -195,10 +195,33 @@ def generated_photos():
                 yield image, path, box_lookup[image['id']], row, digest
 
 
-def build_photos(output, seed):
+def replace_duplicate(train, source_root):
+    """Keep the order, camera, class and box count used to sample augmentations."""
+    change = read_json(ROOT / 'results/caltech_replacement.json')
+    old, kept, image = change['previous_id'], change['retained_id'], change['image']
+    records = {im['id']: im for im in train['images']}
+    original = records[old]
+    if original['location'] != image['location'] or image['id'] in records:
+        raise ValueError('Invalid replacement for Caltech v2')
+    if (source_root / original['file_name']).read_bytes() != (source_root / records[kept]['file_name']).read_bytes():
+        raise ValueError('The original pair is not a duplicate')
+    path = source_root / image['file_name']
+    if not path.exists():
+        raise FileNotFoundError(f"Download {change['source_url']} to {path}")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != change['sha256']:
+        raise ValueError('Replacement checksum mismatch')
+    annotation, = [a for a in train['annotations'] if a['image_id'] == old]
+    bbox = change['bbox']
+    annotation.update(image_id=image['id'], bbox=bbox, area=bbox[2] * bbox[3])
+    train['images'][train['images'].index(original)] = image
+
+
+def build_photos(output, seed, unique=False):
     output.mkdir()
     source_root = DATA / 'images/caltech'
     base = {split: read_json(DATA / f'processed/caltech_{split}.json') for split in SPLITS}
+    if unique:
+        replace_duplicate(base['train'], source_root)
     rng = Random(seed)
     for split in SPLITS:
         data = base[split]
@@ -212,6 +235,11 @@ def build_photos(output, seed):
             data['annotations'] = [a for a in data['annotations'] if a['image_id'] in kept]
         write_json(output / f'{split}.coco.json', data)
 
+    if unique:
+        hashes = {hashlib.sha256((source_root / im['file_name']).read_bytes()).digest()
+                  for part in base.values() for im in part['images']}
+        if len(hashes) != 3000:
+            raise ValueError('Expected 3,000 unique source images')
     train = base['train']
     lookup = boxes_by_image(train)
     synthetic_dir = output / 'synthetic'
@@ -285,6 +313,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/study_data_3000')
     parser.add_argument('--seed', type=int, default=SEED)
+    parser.add_argument('--unique-photos', action='store_true', help='Use the corrected Caltech v2 train split')
     args = parser.parse_args()
     output = args.output.resolve()
     if output.exists():
@@ -293,8 +322,11 @@ def main():
     with TemporaryDirectory(dir=output.parent) as temp:
         stage = Path(temp) / 'study'
         stage.mkdir()
-        stats = {'seed': args.seed, 'photos': build_photos(stage / 'photos', args.seed),
+        stats = {'seed': args.seed, 'photos': build_photos(stage / 'photos', args.seed, args.unique_photos),
                  'texts': build_text(stage / 'texts', args.seed)}
+        if args.unique_photos:
+            stats['version'] = 2
+            stats['photos']['replacement'] = read_json(ROOT / 'results/caltech_replacement.json')
         write_json(stage / 'summary.json', stats)
         stage.rename(output)
     print(json.dumps(stats, ensure_ascii=False, indent=2), flush=True)
